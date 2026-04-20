@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>个人资料 - Demo</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        h1 { color: #333; text-align: center; }
+        .card { background: #f9f9f9; padding: 30px; border-radius: 8px; text-align: center; }
+        .info { margin: 20px 0; }
+        .label { color: #666; }
+        .value { font-size: 24px; font-weight: bold; color: #333; margin: 10px 0; }
+        button { padding: 12px 30px; background: #f44336; color: white; 
+                 border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #da190b; }
+        .link { margin-top: 20px; }
+        a { color: #4CAF50; text-decoration: none; }
+        .pattern-note { background: #e8f5e9; padding: 15px; margin-top: 20px; 
+                        border-radius: 5px; border-left: 4px solid #4CAF50; }
+        code { background: #eee; padding: 2px 6px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>👤 个人资料</h1>
+    <div class="card">
+        <div class="info">
+            <div class="label">用户名</div>
+            <div class="value" id="username">加载中...</div>
+        </div>
+        <div class="info">
+            <div class="label">注册时间</div>
+            <div class="value" id="createdAt" style="font-size: 16px;">-</div>
+        </div>
+        <button onclick="logout()">退出登录</button>
+    </div>
+    
+    <div class="pattern-note">
+        <strong>✅ 此页面能正常工作，得益于核心模式：</strong><br>
+        <code>app.py</code> 调用 <code>init_user_bp(db, User)</code> 注入依赖<br>
+        <code>users.py</code> 无需 <code>import app</code>，完全解耦
+    </div>
+    
+    <div class="link">
+        <a href="/">← 返回首页</a>
+    </div>
+
+    <script>
+        async function loadProfile() {
+            const res = await fetch('/api/me');
+            const data = await res.json();
+            
+            if (data.logged_in) {
+                document.getElementById('username').textContent = data.user.username;
+                document.getElementById('createdAt').textContent = 
+                    new Date(data.user.created_at).toLocaleString('zh-CN');
+            } else {
+                window.location.href = '/login';
+            }
+        }
+        
+        async function logout() {
+            await fetch('/api/logout', {method: 'POST'});
+            window.location.href = '/';
+        }
+        
+        loadProfile();
+    </script>
+</body>
+</html>
